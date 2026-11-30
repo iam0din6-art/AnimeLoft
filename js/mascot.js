@@ -4,7 +4,11 @@ window.LoftMascot = {
   say: function() {
     const el = document.getElementById('mascot-say');
     if (!el) return;
-    el.innerHTML = 'O Anime Loft é open source e não tem anúncios. Use <b>AdBlock</b> ou <b>Brave</b> para bloquear os ads dos players!';
+    let txt = typeof t === 'function' ? t('mascotAdblock') : '';
+    if (!txt || txt === 'mascotAdblock') {
+      txt = "O Anime Loft é open source e sem fins lucrativos. Use um Adblock ou o navegador Brave para nos ajudar! Junte-se ao Discord :)";
+    }
+    el.innerHTML = txt;
   },
   recommend: function() {
     const el = document.getElementById('mascot-say');
@@ -30,7 +34,6 @@ window.LoftMascot = {
     if (minBtn) minBtn.onclick = () => this.toggle();
     if (avatarBtn) avatarBtn.onclick = () => this.toggle();
     
-    // Tenta buscar a foto da Yuki
     fetch('https://graphql.anilist.co', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ query: `query { Character(search: "Yuki Nagato") { image { large } } }` })
