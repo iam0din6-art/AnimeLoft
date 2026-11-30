@@ -4,15 +4,11 @@ window.LoftMascot = {
   say: function() {
     const el = document.getElementById('mascot-say');
     if (!el) return;
-    let txt = typeof t === 'function' ? t('mascotAdblock') : '';
-    if (!txt || txt === 'mascotAdblock') {
-      txt = "O Anime Loft é open source e sem fins lucrativos. Use um Adblock ou o navegador Brave para nos ajudar! Junte-se ao Discord :)";
-    }
-    el.innerHTML = txt;
+    el.innerHTML = 'Anime Loft is open source and non-profit. Use <b>AdBlock</b> or <b>Brave</b> to block player ads! Join our Discord for updates.';
   },
   recommend: function() {
     const el = document.getElementById('mascot-say');
-    if (el) el.textContent = 'Buscando um anime...';
+    if (el) el.textContent = 'Searching for an anime...';
     fetch('https://graphql.anilist.co', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ query: `query { Page(page: 1, perPage: 50) { media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { id title { romaji english } } } }` })
@@ -20,8 +16,8 @@ window.LoftMascot = {
       const list = d.data.Page.media;
       const m = list[Math.floor(Math.random() * list.length)];
       if (typeof openDetail === 'function') openDetail(m.id);
-      if (el) el.textContent = `Que tal assistir "${m.title.english || m.title.romaji}"?`;
-    }).catch(() => { if (el) el.textContent = 'Erro ao buscar.'; });
+      if (el) el.textContent = `How about "${m.title.english || m.title.romaji}"?`;
+    }).catch(() => { if (el) el.textContent = 'Error searching.'; });
   },
   toggle: function() {
     const m = document.getElementById('mascot');
