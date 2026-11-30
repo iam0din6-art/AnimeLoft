@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
 const ANILIST_API = 'https://graphql.anilist.co';
 const GITHUB_URL = 'https://github.com/iam0din6-art/AnimeLoft';
 const DISCORD_URL = 'https://discord.gg/3qeKkseWSs';
@@ -8,7 +8,6 @@ const K = { lang: 'loft_lang', nsfw: 'loft_nsfw', theme: 'loft_theme', device: '
 const $ = (id) => document.getElementById(id);
 const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-// Utils
 function lsGet(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; } }
 function lsSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 function lsJSON(key, fallback) { try { const v = localStorage.getItem(key); if (!v) return fallback; const p = JSON.parse(v); if (p === null || typeof p !== typeof fallback || Array.isArray(p) !== Array.isArray(fallback)) return fallback; return p; } catch (e) { return fallback; } }
@@ -16,16 +15,14 @@ function lsSetJSON(key, value) { lsSet(key, JSON.stringify(value)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function stripHtml(html) { if (!html) return ''; const doc = new DOMParser().parseFromString(String(html).replace(/<br\s*\/?>/gi, '\n'), 'text/html'); return (doc.body.textContent || '').trim(); }
 
-// I18N
 const I18N = window.LOFT_I18N || { languages: [{ code: 'pt', name: 'Português', dir: 'ltr' }], strings: { pt: {} } };
 function t(key, vars) { const dict = I18N.strings[state.lang] || {}; let s = dict[key] || (I18N.strings.en || {})[key] || key; if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : '')); return s; }
 function applyI18n() { qsa('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); }); }
 
-// State
 const state = { lang: lsGet(K.lang) || 'pt', nsfw: lsGet(K.nsfw) === '1', detail: null, player: null, stack: [], theme: lsGet(K.theme) || 'dark', device: lsGet(K.device) || 'pc' };
 
-// API
 const MEDIA_FIELDS = `id idMal type title { romaji english native userPreferred } coverImage { extraLarge large color } bannerImage format status episodes duration season seasonYear averageScore popularity genres isAdult startDate { year } nextAiringEpisode { episode airingAt timeUntilAiring } description`;
+
 async function gql(query, variables = {}) {
   try {
     const res = await fetch(ANILIST_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }), cache: 'no-store' });
@@ -35,16 +32,25 @@ async function gql(query, variables = {}) {
   } catch (e) { console.error("Erro na API:", e); throw e; }
 }
 
-// Helpers
 function titleOf(m) { if (!m) return ''; const tt = m.title || {}; return tt.english || tt.userPreferred || tt.romaji || ''; }
 function coverOf(m) { return (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || ''; }
 function currentSeason(offset = 0) { const d = new Date(); const seasons = ['WINTER', 'SPRING', 'SUMMER', 'FALL']; let idx = Math.floor(d.getMonth() / 3) + offset; let year = d.getFullYear(); while (idx > 3) { idx -= 4; year++; } while (idx < 0) { idx += 4; year--; } return { season: seasons[idx], year }; }
 
 function cardHTML(m) {
-  return `<button type="button" class="card" data-open="${m.id}"><div class="card-poster"><div class="card-badges">${m.averageScore ? `<span class="badge"><i class="ph-fill ph-star" style="color:var(--sun)"></i> ${(m.averageScore/10).toFixed(1)}</span>` : '<span></span>'}${m.isAdult ? '<span class="badge" style="background:var(--coral)">18+</span>' : ''}</div><img src="${esc(coverOf(m))}" alt="" loading="lazy"><div class="card-play"><span><i class="ph-fill ph-play"></i></span></div></div><span class="card-title">${esc(titleOf(m))}</span><span class="card-sub">${m.format || 'TV'} · ${m.seasonYear || ''}</span></button>`;
+  return `<button type="button" class="card" data-open="${m.id}">
+    <div class="card-poster">
+      <div class="card-badges">
+        ${m.averageScore ? `<span class="badge"><i class="ph-fill ph-star" style="color:var(--sun)"></i> ${(m.averageScore/10).toFixed(1)}</span>` : '<span></span>'}
+        ${m.isAdult ? '<span class="badge" style="background:var(--coral)">18+</span>' : ''}
+      </div>
+      <img src="${esc(coverOf(m))}" alt="" loading="lazy">
+      <div class="card-play"><span><i class="ph-fill ph-play"></i></span></div>
+    </div>
+    <span class="card-title">${esc(titleOf(m))}</span>
+    <span class="card-sub">${m.format || 'TV'} · ${m.seasonYear || ''}</span>
+  </button>`;
 }
 
-// Home
 const HOME_QUERY = `query($season: MediaSeason, $year: Int, $nSeason: MediaSeason, $nYear: Int, $isAdult: Boolean) {
   trending: Page(perPage: 20) { media(type: ANIME, sort: TRENDING_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} } }
   season: Page(perPage: 20) { media(type: ANIME, season: $season, seasonYear: $year, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} } }
@@ -64,7 +70,7 @@ async function loadHome() {
     });
     $('home-rows').innerHTML = html;
   } catch (e) {
-    $('home-rows').innerHTML = `<div style="text-align:center; padding: 50px;"><p>Erro ao carregar os animes. Verifique sua conexão com o AniList.</p></div>`;
+    $('home-rows').innerHTML = `<div style="text-align:center; padding: 50px; color:var(--coral);"><p>Erro ao carregar. Verifique sua conexão.</p></div>`;
   }
 }
 
@@ -83,7 +89,6 @@ function renderHero(m) {
     </div>`;
 }
 
-// Detalhes
 async function openDetail(id) {
   try {
     const data = await gql(`query($id: Int) { Media(id: $id) { ${MEDIA_FIELDS} relations { edges { node { ${MEDIA_FIELDS} } } } } }`, { id });
@@ -106,7 +111,6 @@ async function openDetail(id) {
   } catch (e) { alert('Erro ao carregar detalhes.'); }
 }
 
-// Player
 function openPlayer(anime, ep) {
   state.player = { anime, ep };
   $('p-title').textContent = titleOf(anime);
@@ -137,11 +141,9 @@ function loadStream() {
   $('stage-loading').classList.add('gone');
 }
 
-// Camadas
 function openLayer(id) { const el = $(id); if(!el) return; el.hidden = false; state.stack.push(id); document.body.classList.add('locked'); }
 function closeLayer(id) { const el = $(id); if(!el) return; el.hidden = true; state.stack = state.stack.filter(x => x !== id); if(!state.stack.length) document.body.classList.remove('locked'); if (id === 'player') { $('embed-player').src = 'about:blank'; state.player = null; } }
 
-// Inicialização
 function bindEvents() {
   document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-open]'); if (openBtn) { openDetail(Number(openBtn.dataset.open)); return; }
