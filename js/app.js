@@ -62,7 +62,6 @@ async function loadHome() {
   try {
     const data = await gql(HOME_QUERY, { season: cur.season, year: cur.year, nSeason: next.season, nYear: next.year, isAdult: state.nsfw ? undefined : false });
     renderHero(data.trending.media[0]);
-    
     let html = '';
     const rows = [{ key: 'trending', label: t('rowTrending') }, { key: 'season', label: t('rowSeason') }, { key: 'upcoming', label: t('rowUpcoming') }];
     rows.forEach(r => {
@@ -93,48 +92,38 @@ async function openDetail(id) {
   try {
     const data = await gql(`query($id: Int) { Media(id: $id) { ${MEDIA_FIELDS} relations { edges { node { ${MEDIA_FIELDS} } } } } }`, { id });
     const m = data.Media; state.detail = m;
-    
     $('d-banner').style.backgroundImage = `url("${m.bannerImage || coverOf(m)}")`;
     $('d-cover').src = coverOf(m);
     $('d-title').textContent = titleOf(m);
     $('d-desc').textContent = stripHtml(m.description || '');
     $('d-meta').innerHTML = `<span>${m.format}</span> • <span>${m.seasonYear}</span> • <span>${m.episodes || '?'} eps</span>`;
-    
     const playBtn = $('d-play');
     playBtn.innerHTML = `<i class="ph-fill ph-play"></i> <span>Assistir Episódio 1</span>`;
     playBtn.onclick = () => openPlayer(m, 1);
-
     $('d-episodes').innerHTML = Array.from({ length: m.episodes || 1 }, (_, i) => `<button class="ep" data-ep="${i+1}">${i+1}</button>`).join('');
     qsa('#d-episodes .ep').forEach(b => b.onclick = () => openPlayer(m, Number(b.dataset.ep)));
-
     openLayer('detail');
   } catch (e) { alert('Erro ao carregar detalhes.'); }
 }
-
 function openPlayer(anime, ep) {
   state.player = { anime, ep };
   $('p-title').textContent = titleOf(anime);
   $('p-sub').textContent = `Episódio ${ep}`;
-  
   $('p-episode').innerHTML = Array.from({ length: anime.episodes || 1 }, (_, i) => `<option value="${i+1}" ${i+1 === ep ? 'selected' : ''}>Episódio ${i+1}</option>`).join('');
-  
   openLayer('player');
   loadStream();
 }
 
 function loadStream() {
   const p = state.player; if (!p) return;
-  
   if (p.anime.isAdult) {
     $('stage-adult').hidden = false;
     $('embed-player').style.display = 'none';
     $('p-adult-link').href = `https://hanime.tv/search?q=${encodeURIComponent(titleOf(p.anime))}`;
     return;
   }
-  
   $('stage-adult').hidden = true;
   $('embed-player').style.display = 'block';
-  
   const url = `https://megaplay.buzz/stream/ani/${p.anime.id}/${p.ep}/sub`;
   $('embed-player').src = url;
   $('p-direct').href = url;
