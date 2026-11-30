@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anime Loft · open source anime streaming</title>
-  <meta name="description" content="Anime Loft is an open source anime catalog and player.">
+  <meta name="description" content="Anime Loft is an open source anime catalog and player. Browse AniList, watch with your favorite stream provider, keep favorites and history on your own device.">
   <meta name="theme-color" content="#061521">
   <meta name="color-scheme" content="dark light">
 
@@ -26,6 +26,7 @@
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   <link rel="stylesheet" href="style.css">
 
+  <!-- Apply saved theme/device before first paint so nothing flashes -->
   <script>
     (function () {
       try {
@@ -40,7 +41,7 @@
 <body>
   <a class="skip-link" href="#app-main" data-i18n="skip">Skip to content</a>
 
-  <!-- ============================== NAVBAR ============================== -->
+  <!-- ============================== NAVBAR (z-40) ============================== -->
   <header id="navbar" class="navbar">
     <nav class="nav-inner" aria-label="Main">
       <a href="#/home" class="brand" id="brand" aria-label="Anime Loft home">
@@ -53,7 +54,7 @@
         <span class="wordmark"><span class="wm-anime">ANIME</span><span class="wm-loft">LOFT</span></span>
       </a>
 
-      <div class="nav-tabs" aria-label="Sections">
+      <div class="nav-tabs" role="tablist" aria-label="Sections">
         <a class="nav-tab" href="#/home" data-view="home"><i class="ph ph-house" aria-hidden="true"></i><span data-i18n="home">Home</span></a>
         <a class="nav-tab" href="#/browse" data-view="browse"><i class="ph ph-funnel-simple" aria-hidden="true"></i><span data-i18n="browse">Browse</span></a>
         <a class="nav-tab" href="#/list" data-view="list"><i class="ph ph-bookmarks-simple" aria-hidden="true"></i><span data-i18n="myList">My list</span></a>
@@ -215,27 +216,22 @@
     </footer>
   </main>
 
-  <!-- ============================== MASCOT ============================== -->
+  <!-- ============================== MASCOT (z-40) ============================== -->
   <aside id="mascot" class="mascot" aria-label="Yuki Nagato assistant">
     <div class="mascot-bubble" id="mascot-bubble">
       <button type="button" id="mascot-min" class="mascot-x" aria-label="Minimize"><i class="ph ph-minus"></i></button>
       <strong class="title-4" id="mascot-name">Yuki Nagato</strong>
       <p class="body-6" id="mascot-say"></p>
-      
-      <!-- BOTÕES DA YUKI ATUALIZADOS AQUI -->
       <div class="mascot-actions">
-        <a class="btn btn-discord btn-sm" data-discord href="https://discord.gg/3qeKkseWSs" target="_blank" rel="noopener noreferrer" style="background: #5865F2; color: #fff; border: none;">
-          <i class="ph ph-discord-logo"></i><span data-i18n="joinDiscord">Junte-se ao Discord</span>
-        </a>
-        <a class="btn btn-secondary btn-sm" data-github href="https://github.com/iam0din6-art/AnimeLoft" target="_blank" rel="noopener noreferrer">
-          <i class="ph ph-github-logo"></i>GitHub
-        </a>
+        <button type="button" id="mascot-random" class="btn btn-primary btn-sm"><i class="ph ph-shuffle"></i><span data-i18n="mascotRandom">Recommend one</span></button>
+        <a class="btn btn-ghost btn-sm" data-discord href="https://discord.gg/3qeKkseWSs" target="_blank" rel="noopener noreferrer"><i class="ph ph-discord-logo"></i>Discord</a>
+        <a class="btn btn-ghost btn-sm" data-github href="https://github.com/iam0din6-art/AnimeLoft" target="_blank" rel="noopener noreferrer"><i class="ph ph-github-logo"></i>GitHub</a>
       </div>
     </div>
     <button type="button" id="mascot-avatar" class="mascot-avatar" aria-label="Yuki Nagato" aria-expanded="true"><i class="ph ph-book-open-text"></i></button>
   </aside>
 
-  <!-- ============================== DETAIL MODAL ============================== -->
+  <!-- ============================== DETAIL MODAL (z-50) ============================== -->
   <div id="detail" class="layer layer-detail" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
     <div class="scrim" data-close></div>
     <article class="sheet detail-sheet">
@@ -300,7 +296,7 @@
     </article>
   </div>
 
-  <!-- ============================== PLAYER MODAL ============================== -->
+  <!-- ============================== PLAYER MODAL (z-60) ============================== -->
   <div id="player" class="layer layer-player" role="dialog" aria-modal="true" aria-labelledby="p-title" hidden>
     <div class="player-shell" id="player-shell">
       <header class="player-top">
@@ -346,7 +342,7 @@
     </div>
   </div>
 
-  <!-- ============================== TRAILER ============================== -->
+  <!-- ============================== TRAILER (z-65) ============================== -->
   <div id="trailer" class="layer layer-trailer" role="dialog" aria-modal="true" aria-label="Trailer" hidden>
     <div class="scrim" data-close></div>
     <div class="trailer-box">
@@ -355,10 +351,10 @@
     </div>
   </div>
 
-  <!-- ============================== TOASTS ============================== -->
+  <!-- ============================== TOASTS (z-70) ============================== -->
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
-  <!-- ============================== SETTINGS ============================== -->
+  <!-- ============================== SETTINGS (z-75) ============================== -->
   <div id="settings" class="layer layer-settings" role="dialog" aria-modal="true" aria-labelledby="s-title" hidden>
     <div class="scrim" data-close></div>
     <div class="sheet settings-sheet">
@@ -446,6 +442,7 @@
     </div>
   </div>
 
+  <!-- Keyboard shortcuts sheet (shares settings layer level) -->
   <div id="shortcuts" class="layer layer-settings" role="dialog" aria-modal="true" aria-labelledby="k-title" hidden>
     <div class="scrim" data-close></div>
     <div class="sheet small-sheet">
@@ -463,6 +460,7 @@
     </div>
   </div>
 
+  <!-- ============================== MAINTENANCE (z-80) ============================== -->
   <div id="maintenance" class="layer layer-maint" role="alertdialog" aria-labelledby="m-title" hidden>
     <div class="backdrop-art"></div>
     <div class="maint-box">
@@ -477,6 +475,7 @@
     </div>
   </div>
 
+  <!-- ============================== ONBOARDING (z-90) ============================== -->
   <div id="onboarding" class="layer layer-onboard" role="dialog" aria-modal="true" aria-labelledby="o-title" hidden>
     <div class="backdrop-art"></div>
     <div class="onboard-box">
@@ -488,12 +487,12 @@
         <button type="button" class="device-card" data-pick-device="tv"><span class="device-emoji" aria-hidden="true">📺</span><span class="title-3" data-i18n="deviceTv">Smart TV / Console</span><span class="caption-5 muted">Remote · Gamepad</span></button>
         <button type="button" class="device-card" data-pick-device="mobile"><span class="device-emoji" aria-hidden="true">📱</span><span class="title-3" data-i18n="deviceMobile">Phone / Tablet</span><span class="caption-5 muted">Touch</span></button>
       </div>
-      <label class="onboard-lang"><i class="ph ph-translate" aria-hidden="true"></i><span class="sr-only">Language</span><select id="o-lang" class="field field-sm"></select></label>
+      <label class="onboard-lang"><i class="ph ph-translate" aria-hidden="true"></i><span class="sr-only">Language</span>
+        <select id="o-lang" class="field field-sm"></select></label>
     </div>
   </div>
 
-  <script src="js/i18n.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/mascot.js"></script>
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
