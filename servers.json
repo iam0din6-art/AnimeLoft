@@ -24,7 +24,7 @@
     },
     {
       "id": "hanime_ext",
-      "label": "Hanime (+18 Externo)",
+      "label": "Hanime (+18 External)",
       "type": "external",
       "enabled": true,
       "priority": 1,
